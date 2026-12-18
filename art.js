@@ -162,20 +162,78 @@ function ladder(c,l){
   }
  }
 }
+const switchMetal={...colors,m:'#657083',i:'#c8dce2',o:'#ff7356',r:'#ff302d',d:'#a81635'}
+const switched={...switchMetal,o:'#a3ffad',r:'#38df76',d:'#108767'}
+const leverBase=[
+ '.......kkkkk.......',
+ '......kywwwak......',
+ '.....kyakkkabk.....',
+ '...kkkykwvgkbkkk...',
+ '..kiigakgvvkbggmk..',
+ '..kgmvbakkkabvmvk..',
+ '.kkvvvkbbaabkvvvkk.',
+ 'kwgggggkkkkkgggggmk',
+ 'kmwmmmmmmmmmmmmmvmk',
+ 'kkkkkkkkkkkkkkkkkkk'
+]
+const grip=[
+ '..kkkkk..',
+ '.koooork.',
+ 'kowwrorrk',
+ 'kowrrrrrk',
+ 'korrrrrdk',
+ 'krrrrrddk',
+ 'krrrddddk',
+ '.kdddddk.',
+ '..kkkkk..'
+]
+function gateLever(c,o){
+ const {x,y}=o
+ // Snap the shaft to the pixel grid as the handle travels over the pivot.
+ const dx=Math.round(16*switchProgress(o))-8
+ const height=Math.round(Math.sqrt(169-dx*dx))
+ for(let i=0;i<=height;i++){
+  const u=x+Math.round(dx*i/height),v=y-6-i
+  box(c,u-2,v,5,1,ink)
+  box(c,u-1,v,2,1,colors.g)
+  box(c,u-1,v,1,1,cream)
+ }
+ sprite(c,leverBase,x-9,y-10,switchMetal)
+ sprite(c,grip,x+dx-4,y-6-height-4,o.used?switched:switchMetal)
+}
+const relayBase=[
+ '.kkkkkkkkkkkkkkk.',
+ 'kwiigggggggggggmk',
+ 'kgvkkkkkkkkkkkvmk',
+ 'kmvkoorrrrrrdkvvk',
+ 'kmvkdddddddddkvvk',
+ 'kvvkkkkkkkkkkkvvk',
+ 'kkyyykkkyyykkkyyk',
+ 'kyyykkkyyykkkyyyk',
+ 'kyykkkyyykkkyyykk',
+ 'kkkkkkkkkkkkkkkkk'
+]
+const relayButton=[
+ '..kkkkkkkkk..',
+ '.kooowwworok.',
+ 'kowwoorrrrrrk',
+ 'korrrrrrrrrdk',
+ 'krrrrrrrrrddk',
+ 'kdddddddddddk',
+ '.kkkkkkkkkkk.'
+]
+function launchRelay(c,o,bob){
+ const {x,y}=o
+ const depth=Math.round(5*switchProgress(o))
+ sprite(c,relayButton,x-6,y-16+depth,switchMetal)
+ sprite(c,relayBase,x-8,y-10,o.used?switched:switchMetal)
+ if(!o.used)print(c,'!',x,y-27+bob,1,gold,1)
+}
 function pickup(c,o,t){
  const x=o.x,y=o.y
  const bob=Math.round(Math.sin(t*.085+x)*1.6)
- if(o.type==='relay'||o.type==='switch'){
-  const light=o.used?'#59fb81':'#ff343d'
-  box(c,x-7,y-14,15,14,ink);box(c,x-6,y-13,13,10,'#796665')
-  box(c,x-4,y-11,9,6,light)
-  if(o.type==='switch'){
-    const dir=o.used?1:-1
-    for(let i=0;i<8;i++)box(c,x+i*dir,y-8-i,2,3,cream)
-    box(c,x-2+7*dir,y-18,5,5,light)
-  }else if(!o.used) print(c,'!',x,y-24+bob,1,gold,1)
-  return
- }
+ if(o.type==='switch')return gateLever(c,o)
+ if(o.type==='relay')return launchRelay(c,o,bob)
  if(o.used)return
  if(o.type==='gem'){
    sprite(c,['..kkkkkk..','.kwlllluk.','kwllwwlluk','kllwwlluuk','.kulllluk.','..kulluk..','...kuuk...','....kk....'],x-5,y-12+bob,colors)

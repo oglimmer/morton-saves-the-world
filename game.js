@@ -2,6 +2,8 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
 const near=(x,y,n)=>Math.abs(x-y)<=n
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n))
 const copy=v=>JSON.parse(JSON.stringify(v))
+const switchTicks=8
+const switchProgress=o=>o.used?1-(o.motionTicks||0)/switchTicks:0
 const emptyKeys={l:false,r:false,u:false,d:false,f:false}
 const gags={
  spikes:'Freshly skewered!',press:'Travel size Morton!',dart:'Express delivery!',
@@ -92,6 +94,7 @@ class Adventure {
  }
  activate(o){
   o.used=true
+  if(o.type==='switch'||o.type==='relay')o.motionTicks=switchTicks
   if(o.type==='switch'){
     for(const w of this.room.walls)if(w.type==='gate')w.gone=true
     this.say('Gate open!')
@@ -275,6 +278,7 @@ class Adventure {
    if(this.mode!=='play')return
    if(this.note&&--this.note.t<=0)this.note=null
    this.age++
+   for(const o of this.room.items)if(o.motionTicks>0)o.motionTicks--
    const prev=this.p
    if(this.p.cool>0)this.p.cool--
    if(this.p.pose>0)this.p.pose--
