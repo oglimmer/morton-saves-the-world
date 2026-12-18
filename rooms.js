@@ -1,0 +1,98 @@
+const chapters=[
+ ['Monglo Temple','Amazon, 1945','Plane wrecked. Tea lost. Run!'],
+ ['The Pyramid','Egypt, 1945','The idol hides a map to a POW camp.','Find the passage under the tombs.'],
+ ['Falkenstein Castle','Germany, 1945','Three Allied airmen know the launch site.','Reach each cell to free them.'],
+ ['Missile Base','The Alps, 1945','London is in the firing line.','Poke the three red launch relays.']
+]
+// Feet coordinates. Each portal also defines the next room's entrance.
+// Floors are solid. A climbable spans both of its landing surfaces.
+function room(name,exit,...parts){
+ const r={name,exit,floors:[],climbs:[],walls:[],traps:[],enemies:[],items:[]}
+ for(const [group,part] of parts) r[group].push(part)
+ return r
+}
+const floor=(x,end,y=184)=>['floors',{x,y,w:end-x}],
+ climb=(x,y=64,end=184,rope=false)=>['climbs',{x,y,end,rope}],
+ rope=(x,y=64,end=184)=>climb(x,y,end,true),
+ trap=(type,x,y,w)=>['traps',{type,x,y,w}],
+ spikes=(x,y=184,w=24)=>trap('spikes',x,y,w),
+ pit=(x,w,y=184)=>trap('pit',x,y,w),
+ dart=(x,y=184,dir=-1)=>['traps',{type:'dart',x,y,w:14,dir}],
+ press=(x,y=184)=>trap('press',x,y,30),
+ beam=(x,y,phase)=>['traps',{type:'beam',x,y,w:8,phase}],
+ wall=(x,y=184,type='brick',w=20)=>['walls',{x,y,type,w}],
+ crawl=(x,y=184,w=50)=>wall(x,y,'crawl',w),
+ gate=(x,y=184)=>wall(x,y,'gate',14),
+ guard=(x,end,y=184,speed=29)=>['enemies',{x,min:x,max:end,y,speed}],
+ item=(type,x,y)=>['items',{type,x,y}],
+ gem=(x,y=184)=>item('gem',x,y),idol=(x,y=184)=>item('idol',x,y),
+ crate=(x,y=184)=>item('crate',x,y),lever=(x,y)=>item('switch',x,y),
+ pow=(x,y)=>item('pow',x,y),relay=(x,y)=>item('relay',x,y),
+ right=(y=184)=>['r',y],up=x=>['u',x],down=x=>['d',x]
+const rooms=[
+ // Amazon
+ room('Bad Landing',right(),floor(0,177),floor(221,384),gem(178,157),gem(199,148),gem(220,157),spikes(298),idol(351)),
+ room('Going Up',up(330),floor(0,384),floor(130,364,124),floor(16,190,64),floor(238,384,64),
+  climb(154,124),rope(324,64,124),spikes(87),crate(271),guard(195,275,124),gem(242,124),idol(75,64)),
+ room('The Long Stick',up(48),floor(0,384),floor(0,228,124),floor(0,384,64),rope(79,124),climb(197,64,124),
+  spikes(237),lever(135,184),gate(102,64),dart(136,124),gem(40,124),spikes(150,64),idol(324,64)),
+ room('Mind the Step',right(64),floor(0,156),floor(203,384),floor(0,105,124),floor(236,384,124),floor(0,145,64),floor(190,384,64),
+  pit(156,47),climb(311,124),rope(258,64,124),guard(221,292),gem(178,153),crate(366,124),dart(311,64),idol(102,64)),
+ room('Short Order',down(330),floor(0,298,64),floor(87,384,124),floor(0,384),crawl(73,64),spikes(188,64),climb(112,124),guard(167,275,124),
+  gem(340,124),crate(55),wall(221),spikes(280)),
+ room('The Welcome Mat',right(),floor(0,384,64),floor(0,167,124),floor(0,125),floor(171,384),climb(118,64,124),rope(54,124),
+  dart(240,64,1),spikes(182,64),gem(28,64),pit(125,46),guard(202,268),crawl(298),idol(361)),
+ room('False Alarm',up(52),floor(0,384),floor(92,384,124),floor(0,238,64),floor(279,384,64),
+  climb(320,124),rope(146,64,124),press(99),spikes(206),lever(352,124),guard(193,278,124),gate(90,64),crate(193,64),idol(348,64)),
+ room('The Golden Ticket',right(64),floor(0,155),floor(194,384),floor(98,384,124),floor(0,192,64),floor(242,384,64),
+  rope(340,124),climb(146,64,124),pit(155,39),guard(215,297),spikes(242,124),gem(218,92),dart(304,64),idol(358,64)),
+ // Pyramid
+ room('Tomb Service',right(),floor(0,384),press(76),press(153),crawl(218),guard(291,365),gem(122),crate(359)),
+ room('Royal Squeeze',up(330),floor(0,384),floor(68,384,124),floor(0,195,64),floor(239,384,64),
+  rope(248,124),climb(100,64,124),spikes(101),press(190),dart(176,124,1),idol(325,124),press(275,64),gem(218,94)),
+ room('The Canopic Jar',up(48),floor(0,384),floor(30,222,124),floor(0,384,64),climb(61,124),rope(181,64,124),
+  lever(362,184),guard(188,269),press(113),crawl(91,124),gate(119,64),gem(34),crate(284,64),dart(83,64,1)),
+ room('Dust to Dust',right(64),floor(0,132),floor(176,384),floor(0,123,124),floor(162,384,124),floor(0,384,64),
+  pit(132,44),wall(256),climb(339,124),rope(203,64,124),press(258,124),spikes(283,64),idol(70,124),crate(82),guard(26,144,64)),
+ room('Sarcophagus',down(330),floor(0,114,64),floor(165,282,64),floor(70,384,124),floor(0,384),rope(99,124),
+  gem(140,90),press(210,64),dart(239,124,1),guard(126,199,124),spikes(155),crawl(238),idol(42)),
+ room('Dead Letter',right(),floor(0,384,64),floor(0,384,124),floor(0,156),floor(202,384),climb(89,64,124),climb(298,124),
+  press(269,64),spikes(162,64),lever(22,124),gate(207,124),guard(62,161),dart(340),idol(42),crate(345,124)),
+ room('A Heavy Subject',up(52),floor(0,384),floor(54,384,124),floor(0,384,64),rope(339,124),climb(203,64,124),
+  crate(53),wall(127),spikes(235),press(276,124),guard(81,160,124),press(147,64),dart(93,64,1),idol(304,64)),
+ room('Last Rites',right(64),floor(0,152),floor(198,384),floor(0,384,124),floor(0,221,64),floor(264,384,64),
+  pit(152,46),climb(314,124),rope(97,64,124),press(241),spikes(203,124),guard(29,149,124),press(151,64),gem(244,92),guard(280,367,64)),
+ // Castle
+ room('Roll Call',right(),floor(0,384),floor(85,300,124),climb(117,124),pow(263,124),guard(164,236,124),gate(330),lever(287,124),dart(201),crate(65)),
+ room('The West Tower',up(330),floor(0,384),floor(0,273,124),floor(0,384,64),climb(230,124),climb(66,64,124),
+  crawl(56),press(161),guard(107,201,124,40),dart(123,64),spikes(245,64),idol(342)),
+ room('At Ease',up(48),floor(0,170),floor(217,384),floor(0,384,124),floor(0,384,64),rope(89,124),climb(280,64,124),
+  guard(33,141),spikes(261),crate(166,124),wall(215,124),guard(176,257,64,47),press(106,64),gem(195,154)),
+ room('The Mess Hall',right(64),floor(0,384),floor(102,384,124),floor(0,147,64),floor(196,384,64),climb(334,124),climb(119,64,124),
+  pow(361,184),dart(114),guard(186,292),press(240,124),lever(210,124),gate(326,64),spikes(257,64),idol(37,64)),
+ room('Laundry Chute',down(330),floor(0,232,64),floor(39,384,124),floor(0,384),climb(63,124),
+  guard(66,174,64,47),press(177,124),lever(343,124),crawl(91),gate(208),guard(237,302),crate(34)),
+ room('The Night Watch',right(),floor(0,384,64),floor(0,169,124),floor(211,384,124),floor(0,384),rope(64,64,124),climb(305,124),
+  guard(208,290,64),spikes(131,64),dart(117,124),pow(358,124),press(252,124),idol(93),guard(117,224),spikes(342)),
+ room('The Armory',up(52),floor(0,384),floor(28,384,124),floor(0,384,64),climb(347,124),rope(95,64,124),
+  crate(67),wall(137),guard(205,303,184,39),press(277,124),spikes(178,124),lever(52,124),gate(66,64),idol(244,64)),
+ room('Prison Break',right(64),floor(0,144),floor(193,384),floor(0,384,124),floor(0,216,64),floor(262,384,64),pit(144,49),
+  climb(322,124),rope(114,64,124),guard(219,281),dart(248,124,1),press(164,124),guard(26,90,64),gem(240,92),spikes(306,64)),
+ // Base
+ room('Live Wires',right(),floor(0,384),beam(82,184,0),crawl(135),beam(224,184,70),guard(263,348,184,40),crate(362),gem(116)),
+ room('Red Alert',up(330),floor(0,384),floor(42,384,124),floor(0,384,64),climb(321,124),climb(146,64,124),
+  dart(82),beam(184,184,60),relay(72,124),guard(209,282,124),press(217,64),spikes(276,64),idol(36,64)),
+ room('Hot Foot',up(48),floor(0,177),floor(218,384),floor(0,384,124),floor(0,384,64),climb(96,124),climb(291,64,124),
+  pit(177,41),beam(261,184,20),guard(31,83),spikes(148,124),lever(358,124),gate(210,64),beam(133,64,0),crate(28,124)),
+ room('Blast Doors',right(64),floor(0,384),floor(68,384,124),floor(0,136,64),floor(182,384,64),
+  climb(346,124),rope(98,64,124),crate(87),wall(162),press(231),dart(281,124,1),guard(143,216,124,42),beam(228,64,40),relay(331,64)),
+ room('Cooling Duct',down(330),floor(0,266,64),floor(37,384,124),floor(0,384),rope(72,124),beam(67,64,0),crawl(112,64),
+  spikes(196,64),guard(155,242,124),lever(357,124),gate(138),beam(217,184,20),press(269),crate(26)),
+ room('Faulty Wiring',right(),floor(0,384,64),floor(0,182,124),floor(228,384,124),floor(0,384),climb(111,64,124),climb(286,124),
+  beam(238,64,0),press(168,64),guard(32,94,124),gem(205,91),relay(361,124),spikes(336),idol(81),guard(122,236)),
+ room('Final Countdown',up(52),floor(0,384),floor(38,384,124),floor(0,384,64),climb(346,124),climb(116,64,124),
+  crate(55),wall(130),beam(218,184,40),guard(266,325),dart(265,124,1),press(170,124),lever(55,124),gate(81,64),idol(304,64)),
+ room('Return to Sender',right(64),floor(0,146),floor(196,384),floor(0,384,124),floor(0,187,64),floor(231,384,64),pit(146,50),
+  climb(345,124),climb(83,64,124),beam(241,184,0),press(290),guard(221,299,124,43),spikes(132,124),lever(29,124),
+  beam(140,64,60),gate(265,64),dart(311,64),idol(356,64))
+]

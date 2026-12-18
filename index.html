@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Morton Saves the World</title>
+  <style>
+    * {box-sizing:border-box; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+    body {margin:0; background:#09091a; color:#fff1b7; overflow:hidden; font: bold 16px monospace}
+    main {width:100vw; height:100vh; height:100dvh; display:grid;place-items:center; background:#09091a}
+    #screen {position:relative; width:min(100vw,177.778vh); width:min(100vw,177.778dvh); aspect-ratio:16/9}
+    #screen.cover {width:min(100vw,200dvh);height:min(100dvh,70vw);background:center/100% 100% url(assets/amazon.png)}
+    canvas, #buttons {position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
+    button {position:absolute; cursor:pointer; padding:0; background:transparent; color:transparent; border:none; font-size:0}
+    button:focus-visible {outline:3px dashed ivory;outline-offset:2px}
+    #pad {display:none}
+    @media(pointer:coarse),(max-width:760px){
+      .playing #pad {display:block;position:fixed;inset:auto 0 1.5dvh;height:min(31vw,36dvh);pointer-events:none}
+      #pad button {display:block;pointer-events:auto;font:bold clamp(14px,4vmin,32px) monospace;color:#fff4c4;background:#170f24a0;border:2px solid #fff4c492;border-radius:20%;width:min(10vw,12dvh);height:min(10vw,12dvh)}
+      #pad button:active {background:#bc6318cd}
+      #pad [data-key=l] {bottom:30%;left:2%}
+      #pad [data-key=r] {bottom:30%;left:calc(3% + min(20vw,24dvh))}
+      #pad [data-key=u] {bottom:65%;left:calc(2.5% + min(10vw,12dvh))}
+      #pad [data-key=d] {bottom:0;left:calc(2.5% + min(10vw,12dvh))}
+      #pad [data-key=f] {bottom:23%;right:3%;width:min(16vw,19dvh);height:min(16vw,19dvh);border-radius:50%;background:#a73023a8}
+    }
+    @media(max-aspect-ratio:1/1){
+      main.playing {align-items:start;padding-top:10dvh}
+      #screen.cover {height:62vw}
+      .playing #pad {bottom:10dvh;height:44vw}
+      #pad button {width:14vw;height:14vw}
+      #pad [data-key=r] {left:32%}
+      #pad [data-key=u],#pad [data-key=d] {left:17%}
+      #pad [data-key=f] {width:23vw;height:23vw;right:8%}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div id="screen" class="cover">
+    <canvas id="world" width="384" height="216" aria-label="Morton's adventure"></canvas>
+    <canvas id="ui" width="768" height="432" aria-hidden="true"></canvas>
+    <nav id="buttons" aria-label="Game controls"></nav>
+  </div>
+  <div id="pad" aria-label="Touch controls">
+    <button data-key="l" aria-label="Left">◀</button><button data-key="r" aria-label="Right">▶</button>
+    <button data-key="u" aria-label="Jump or climb">▲</button><button data-key="d" aria-label="Crouch or descend">▼</button>
+    <button data-key="f">FIRE</button>
+  </div>
+</main>
+<script src="pixel.js"></script>
+<script src="rooms.js"></script>
+<script src="game.js"></script>
+<script src="art.js"></script>
+<script src="menu.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
