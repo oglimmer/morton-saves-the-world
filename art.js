@@ -266,8 +266,36 @@ function boulder(c,b){
  box(c,-6,-6,12,12,'#dc9c65');box(c,-3,-3,6,6,'#442d34')
  c.restore()
 }
-function hazardArt(c,a,t){
+// Small imperfections in the floor mark the trigger, not its full reach.
+function trapWear(c,{x,y,w,type},stage){
+ const mid=x+Math.floor(w/2)
+ const [deep,,base,light]=tileColors[stage]
+ if(type==='pit'){
+  sprite(c,[
+   '....kk...',
+   '...kkh...',
+   '..kkh....',
+   '...kkh..k',
+   '....kkkk.',
+   '...kkh...',
+   '..kkh....',
+   '.kh......'
+  ],mid-4,y,{k:ink,h:light})
+ }else if(type==='spikes'){
+  for(const dx of [-6,0,6]){
+   box(c,mid+dx-1,y,3,2,deep)
+   box(c,mid+dx-1,y+2,2,1,light)
+  }
+ }else if(type==='dart'||type==='press'){
+  box(c,mid-6,y,12,3,deep)
+  box(c,mid-5,y-1,10,3,base)
+  box(c,mid-4,y-1,8,1,light)
+  for(const dx of [-4,3])box(c,mid+dx,y,1,1,deep)
+ }
+}
+function hazardArt(c,a,stage){
  const {x,y,w,timer}=a
+ if(timer==null)trapWear(c,a,stage)
  if(a.type==='beam'){
    box(c,x-2,y-48,12,4,ink);box(c,x-2,y-4,12,4,ink)
    for(const dy of [-45,-5])box(c,x,y+dy,w,2,a.hot?'red':'#43f69d')
@@ -328,7 +356,7 @@ function drawWorld(c,g,t,atlas){
  for(const a of r.traps)if(a.type==='pit'&&!(a.timer>=11))platform(c,a,g.stage)
  for(const w of r.walls)barrier(c,w)
  for(const l of r.climbs)ladder(c,l)
- for(const a of r.traps)hazardArt(c,a,t)
+ for(const a of r.traps)hazardArt(c,a,g.stage)
  for(const o of r.items)pickup(c,o,t)
  pointer(c,...r.exit,t)
  for(const e of r.enemies)if(!e.gone)enemy(c,e,g.stage,t)
