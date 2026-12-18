@@ -3,6 +3,7 @@ const near=(x,y,n)=>Math.abs(x-y)<=n
 const limit=(n,min,max)=>Math.max(min,Math.min(max,n))
 const copy=v=>JSON.parse(JSON.stringify(v))
 const switchTicks=8
+const fuseTicks=90
 const switchProgress=o=>o.used?1-(o.motionTicks||0)/switchTicks:0
 const emptyKeys={l:false,r:false,u:false,d:false,f:false}
 const gags={
@@ -126,7 +127,7 @@ class Adventure {
   }else if(action==='bomb'){
    if(!p.ground||this.bomb)return
    if(!s.tnt){this.say('No TNT! Retry from pause');this.sound('empty');return}
-   s.tnt--;this.bomb={x:p.x+p.dir*4,y:p.y,t:90};this.sound('fuse')
+   s.tnt--;this.bomb={x:p.x+p.dir*4,y:p.y,t:fuseTicks,dir:p.dir};this.sound('fuse')
   }else{
    this.sound('poke')
    const reaches=o=>near(p.y,o.y,13)&&(o.x-p.x)*p.dir>=-3&&(o.x-p.x)*p.dir<=39

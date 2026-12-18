@@ -23,7 +23,56 @@ const body=[
  '....kbbkbkbtk...',
  '....kyyyktttk...']
 const leg=['.kssk.','.kwtk.','.khhkk','kbbbhk','kkkkkk']
-function morton(c,p,t,dead,cause){
+const tuckedHead=[
+ '.....kkkk.....',
+ '...kkwwwykk...',
+ '..kwyyyyyytk..',
+ '..kbbbbbbbbk..',
+ '.kyyywwwwwwykk',
+ 'kkkhhswwkswkkk',
+ '..ksphwwkswkk.',
+ '...khhsssssssk',
+ '....khkkkhhpk.',
+ '.....kppsskk..'
+]
+const crouchPose=[
+ '.......kkkkkk....',
+ 'kkk...krrrrrdk...',
+ 'krrkkkrrrrrrrk...',
+ '.kdrrrkyyyhytk...',
+ '..kkkktyyytkkk...',
+ '.....kttyythkk...',
+ '....kbhtttkyytk..',
+ '..kkkyyhkkkyttk..',
+ '.khbkyyyytkkssk..',
+ '.khbwwtttk.kwwk..',
+ '.khhhhkkk.kbbbbk.',
+ '.kkkkk....kkkkkk.'
+]
+const crawlBody=[
+ 'kkkk...kkkkkkk..',
+ 'krrrkkkrrrrrrdk.',
+ '.kddrrdkyyytttk.',
+ '...kkkhtyyhtttk.',
+ '....kbyyhhbbkk..',
+ '....ktttkk......'
+]
+function duckMorton(c,p,underCover){
+ if(!p.running&&!underCover){
+  sprite(c,crouchPose,-11,-12,colors)
+  sprite(c,tuckedHead,-3,-15,colors)
+  sprite(c,['kyytk...','ksskkkk.','.kpssssk','..kkkkk.'],-4,-8,colors)
+  return
+ }
+ // The leading hand plants while the back knee draws in, then they swap.
+ const reach=Math.round(Math.sin(p.walk)*2)
+ sprite(c,['.kkk......','kbhk..kkkk','kbhkwksyyk','kbbwwssttk','.kkkkkkkk.'],-11-reach,-5,colors)
+ sprite(c,crawlBody,-11,-10,colors)
+ sprite(c,['.kyyk..','ktttk..','kssskk.','.kpsssk','..kkkkk'],4-reach,-5,colors)
+ sprite(c,tuckedHead,-2,-12,colors)
+ sprite(c,['..kkkk...','.kyyyk...','kttttk...','ksskk....','.kpssskk.','..kkkkkk.'],-4+reach,-6,colors)
+}
+function morton(c,p,t,dead,cause,underCover){
  c.save();c.translate(Math.round(p.x),Math.round(p.y));c.scale(p.dir,1)
  if(dead){
   const flight=Math.min(1,dead/48),rise=Math.round(Math.sin(flight*Math.PI)*36)
@@ -44,8 +93,21 @@ function morton(c,p,t,dead,cause){
    c.rotate(flight*Math.PI*2.5)
   }
  }
+ if(p.duck&&!dead){
+  duckMorton(c,p,underCover)
+  c.translate(0,5)
+ }else uprightMorton(c,p,t)
+ if(p.pose>0&&p.action==='poke'){
+   box(c,4,-10,35,3,ink);box(c,5,-9,33,1,'#ffb947')
+   box(c,36,-11,2,2,cream)
+ }else if(p.pose>0&&p.action==='shoot'){
+   sprite(c,['kkkkkkkkk','kgggggggk','kvvkkkkkk','kvvk.....','kkkk.....'],5,-14,colors)
+   if(p.pose>9)sprite(c,['.y..y','yywy.','ywwyy','yywy.','.y..y'],14,-15,colors)
+ }
+ c.restore()
+}
+function uprightMorton(c,p,t){
  const stride=p.ladder||p.running?Math.round(Math.sin(p.walk)*2):0
- if(p.duck){c.scale(1.13,.48); c.translate(0,1)}
  const bounce=p.running||p.ladder?Math.abs(stride)-1:Math.round(Math.sin(t/11)*.65)
  sprite(c,leg,-5,-5+stride,colors)
  sprite(c,leg,1,-5-stride,colors)
@@ -57,14 +119,6 @@ function morton(c,p,t,dead,cause){
   box(c,-4,-13,10,2,'#733731')
   box(c,-4,-11,10,2,'#fd3022')
  }
- if(p.pose>0&&p.action==='poke'){
-   box(c,4,-10,35,3,ink);box(c,5,-9,33,1,'#ffb947')
-   box(c,36,-11,2,2,cream)
- }else if(p.pose>0&&p.action==='shoot'){
-   sprite(c,['kkkkkkkkk','kgggggggk','kvvkkkkkk','kvvk.....','kkkk.....'],5,-14,colors)
-   if(p.pose>9)sprite(c,['.y..y','yywy.','ywwyy','yywy.','.y..y'],14,-15,colors)
- }
- c.restore()
 }
 const masks=[
  ['..r..y..r..','..yrayary..','...ryyyr...','..kaaaaak..','.kyylylyyk.','kbyyyyyyybk','kyaakakaayk','kkylllllykk','.kyayayayk.','..kwwwwwk..','..kayyyak..'],
@@ -326,6 +380,42 @@ function pointer(c,side,v,t){
  sprite(c,['....kk....','....kyk...','....kyyk..','kkkkkyyyk.','kyyyyyyyyk','kyyyyyyyyk','kkkkkyyyk.','....kyyk..','....kyk...','....kk....'],-5+pulse,-5,colors)
  c.restore()
 }
+const dynamiteStick=[
+ '.kkkkk.',
+ 'kpsspdk',
+ 'kprrrdk',
+ 'kprrrdk',
+ 'kprrrdk',
+ 'kwwwytk',
+ 'kwwwytk',
+ 'kprrrdk',
+ 'kprrrdk',
+ 'kprrrdk',
+ 'kprrrdk',
+ 'kdrrddk',
+ '.kkkkk.'
+]
+// Follow the bent cord back to the stick as the fuse burns down.
+const fusePath=[[0,0],[0,-1],[0,-2],[1,-3],[2,-4],[3,-4],[4,-4],[5,-3],[6,-3],[7,-3],[8,-4]]
+function litDynamite(c,{x,y,t,dir}){
+ const end=Math.floor(t*(fusePath.length-1)/fuseTicks)
+ for(let i=0;i<=end;i++){
+  const [u,v]=fusePath[i]
+  box(c,x+dir*u-1,y-14+v,3,3,ink)
+ }
+ for(let i=0;i<=end;i++){
+  const [u,v]=fusePath[i]
+  box(c,x+dir*u,y-13+v,1,1,colors.s)
+ }
+ sprite(c,dynamiteStick,x-3,y-13,colors)
+ const [u,v]=fusePath[end],sx=x+dir*u,sy=y-13+v
+ const flicker=Math.floor(t/3)%2
+ box(c,sx-1,sy-1,3,3,colors.a)
+ box(c,sx-2+flicker,sy,5-2*flicker,1,gold)
+ box(c,sx,sy-2-flicker,1,4+flicker,cream)
+ box(c,sx-3,sy-2-flicker,1,1,gold)
+ box(c,sx+3+flicker,sy-3+flicker,1,1,colors.a)
+}
 function hud(c,g){
  const s=g.stock
  box(c,0,0,384,18,'#130f21')
@@ -334,7 +424,8 @@ function hud(c,g){
  print(c,'X'+s.life,31,5,1,cream,1)
  sprite(c,['.y..y..y.','wy.wy.wy.','wy.wy.wy.','wa.wa.wa.','wa.wa.wa.','aa.aa.aa.','aa.aa.aa.','bb.bb.bb.','yy.yy.yy.'],53,4,colors)
  print(c,String(s.ammo).padStart(2,'0'),74,5,1,cream,1)
- sprite(c,['.....yw...','...bb..y..','.rrrrrr...','prrrrrrd..','phhhhhhd..','prrrrrrd..','prrrrrrd..','phhhhhhd..','prrrrrrd..','.dddddd...'],96,3,colors)
+ sprite(c,dynamiteStick,97,3,colors)
+ sprite(c,['.ss.y','s..wy','s...y'],100,1,colors)
  print(c,String(s.tnt).padStart(2,'0'),118,5,1,cream,1)
  print(c,chapters[g.stage][0]+' '+(g.index%8+1)+'/8',206,5,1,gold)
  print(c,String(s.score).padStart(6,'0'),317,5,1,cream,1,'right')
@@ -361,14 +452,11 @@ function drawWorld(c,g,t,atlas){
  pointer(c,...r.exit,t)
  for(const e of r.enemies)if(!e.gone)enemy(c,e,g.stage,t)
  if(r.rock)boulder(c,{...r.rock,x:r.rock.x+(g.mode==='dead'&&g.cause==='rock'?g.dead*2:0)})
- if(g.bomb){
-  const b=g.bomb
-  box(c,b.x-4,b.y-5,9,5,ink);box(c,b.x-3,b.y-4,7,3,t%6<3?'red':cream)
-  box(c,b.x+3,b.y-7,2,2,gold)
- }
  for(const s of g.shots)box(c,s.x-3,s.y,s.dart?8:5,2,s.dart?'#ff3e22':gold)
  for(const v of g.dust)box(c,v.x,v.y,2,2,v.color)
- morton(c,p,t,g.mode==='dead'||g.mode==='over'?g.dead:0,g.cause)
+ const underCover=p.duck&&r.walls.some(w=>w.type==='crawl'&&p.y===w.y&&p.x+10>w.x&&p.x-10<w.x+w.w)
+ morton(c,p,t,g.mode==='dead'||g.mode==='over'?g.dead:0,g.cause,underCover)
+ if(g.bomb)litDynamite(c,g.bomb)
  c.restore()
  hud(c,g)
  const dead=g.mode==='dead',ready=g.mode==='ready'
